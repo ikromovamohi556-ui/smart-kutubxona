@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Kutubxona — Maktab Startap Loyihasi</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- BILDIRISHNOMA (TOAST) -->
+    <div id="toast" class="toast">Xabar matni</div>
+
+    <!-- 1. KIRISH (LOGIN) EKRANI -->
+    <section id="login-screen" class="login-container">
+        <div class="login-card">
+            <div class="brand-logo">
+                <div class="logo-icon"><i class="fa-solid fa-book-open-reader"></i></div>
+                <h1>Smart<span>Kutubxona</span></h1>
+                <p>Maktab kutubxonasining raqamli ekotizimi</p>
+            </div>
+
+            <div class="role-selector">
+                <button type="button" class="role-btn active" data-role="student" onclick="selectLoginRole('student')">
+                    <i class="fa-solid fa-user-graduate"></i>
+                    <span>O‘quvchi</span>
+                </button>
+                <button type="button" class="role-btn" data-role="librarian" onclick="selectLoginRole('librarian')">
+                    <i class="fa-solid fa-user-tie"></i>
+                    <span>Kutubxonachi</span>
+                </button>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Ism va Familiyangiz</label>
+                    <div class="input-wrapper">
+                        <i class="fa-regular fa-user"></i>
+                        <input type="text" id="username-input" placeholder="Masalan: Nilufar Karimova" required>
+                    </div>
+                </div>
+
+                <div class="input-group" id="class-input-group">
+                    <label>Sinfingiz</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-chalkboard"></i>
+                        <input type="text" id="userclass-input" placeholder="Masalan: 10-A sinf" value="10-A sinf">
+                    </div>
+                </div>
+
+                <div class="input-group" id="admin-pass-group" style="display: none;">
+                    <label>Kutubxonachi paroli (Demo: 1234)</label>
+                    <div class="input-wrapper">
+                        <i class="fa-solid fa-lock"></i>
+                        <input type="password" id="admin-password" placeholder="••••" value="1234">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary btn-block">
+                    Tizimga kirish <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 2. ASOSIY ILOVA EKRANI -->
+    <div id="app-screen" class="app-layout" style="display: none;">
+        
+        <!-- CHAP TOMON MENYUSI (SIDEBAR) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-small"><i class="fa-solid fa-book-sparkles"></i></div>
+                <h2>Smart<span>Lib</span></h2>
+            </div>
+
+            <div class="user-badge">
+                <div class="avatar" id="user-avatar">N</div>
+                <div class="user-info">
+                    <h4 id="display-name">Foydalanuvchi</h4>
+                    <span id="display-role" class="badge-role">O‘quvchi</span>
+                </div>
+            </div>
+
+            <!-- O'QUVCHI MENYULARI -->
+            <nav id="student-menu" class="nav-menu">
+                <button class="nav-item active" onclick="switchTab('st-catalog', this)">
+                    <i class="fa-solid fa-compass"></i> <span>Kitoblar katalogi</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('st-mybooks', this)">
+                    <i class="fa-solid fa-bookmark"></i> <span>Mening kitoblarim</span>
+                    <span class="nav-count" id="my-books-count">0</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('st-ai', this)">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> <span>Smart Tavsiya</span>
+                </button>
+            </nav>
+
+            <!-- KUTUBXONACHI (ADMIN) MENYULARI -->
+            <nav id="librarian-menu" class="nav-menu" style="display: none;">
+                <button class="nav-item active" onclick="switchTab('lib-dashboard', this)">
+                    <i class="fa-solid fa-chart-pie"></i> <span>Statistika</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('lib-manage', this)">
+                    <i class="fa-solid fa-books"></i> <span>Kitoblar bazasi</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('lib-add', this)">
+                    <i class="fa-solid fa-circle-plus"></i> <span>Yangi kitob qo‘shish</span>
+                </button>
+                <button class="nav-item" onclick="switchTab('lib-requests', this)">
+                    <i class="fa-solid fa-bell-concierge"></i> <span>Band qilinganlar</span>
+                    <span class="nav-count" id="requests-count">0</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn-logout" onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>Chiqish</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ASOSIY KONTENT QISMI -->
+        <main class="main-content">
+            <!-- Mobil header -->
+            <header class="mobile-header">
+                <div class="mobile-brand">
+                    <i class="fa-solid fa-book-open-reader"></i> SmartKutubxona
+                </div>
+                <button class="btn-logout-mini" onclick="logout()" title="Chiqish">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </header>
+
+            <!-- ================= O'QUVCHI BO'LIMLARI ================= -->
+
+            <!-- 1. Katalog bo'limi -->
+            <section id="st-catalog" class="tab-section active">
+                <div class="section-header">
+                    <div>
+                        <h1>Kitoblar Katalogi</h1>
+                        <p>Maktab kutubxonasidagi mavjud adabiyotlarni qidiring va band qiling</p>
+                    </div>
+                </div>
+
+                <!-- Qidiruv va Filtr -->
+                <div class="filter-bar">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search-input" placeholder="Kitob nomi yoki muallifni yozing..." oninput="renderStudentCatalog()">
+                    </div>
+                    <div class="category-pills" id="category-filters">
+                        <button class="pill active" onclick="filterByCategory('Barchasi', this)">Barchasi</button>
+                        <button class="pill" onclick="filterByCategory('Badiiy', this)">Badiiy</button>
+                        <button class="pill" onclick="filterByCategory('Dasturlash', this)">IT va Dasturlash</button>
+                        <button class="pill" onclick="filterByCategory('Ilmiy', this)">Ilmiy-ommabop</button>
+                        <button class="pill" onclick="filterByCategory('Jahon', this)">Jahon adabiyoti</button>
+                    </div>
+                </div>
+
+                <!-- Kitoblar setkasi -->
+                <div id="catalog-grid" class="books-grid"></div>
+            </section>
+
+            <!-- 2. Mening kitoblarim bo'limi -->
+            <section id="st-mybooks" class="tab-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Mening Kitoblarim</h1>
+                        <p>Siz band qilgan va o‘qiyotgan kitoblar ro‘yxati</p>
+                    </div>
+                </div>
+                <div id="my-books-list" class="books-grid"></div>
+            </section>
+
+            <!-- 3. Smart Tavsiya bo'limi -->
+            <section id="st-ai" class="tab-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Smart Kitob Tanlovchi</h1>
+                        <p>Qiziqishingizni tanlang, tizim sizga eng mos kitobni tavsiya qiladi</p>
+                    </div>
+                </div>
+
+                <div class="ai-box">
+                    <h3>Bugun qanday kayfiyatdasiz yoki nimani o‘rganmoqchisiz?</h3>
+                    <div class="mood-buttons">
+                        <button class="mood-btn" onclick="recommendBook('motivatsiya')">🚀 Motivatsiya va rivojlanish</button>
+                        <button class="mood-btn" onclick="recommendBook('texnologiya')">💻 Zamonaviy texnologiyalar</button>
+                        <button class="mood-btn" onclick="recommendBook('tarix')">🏛 Tarix va milliy ruh</button>
+                        <button class="mood-btn" onclick="recommendBook('sarguzasht')">🌍 Sarguzasht va fantastika</button>
+                    </div>
+                    <div id="ai-recommendation-result" class="ai-result"></div>
+                </div>
+            </section>
+
+            <!-- ================= KUTUBXONACHI BO'LIMLARI ================= -->
+
+            <!-- 1. Statistika bo'limi -->
+            <section id="lib-dashboard" class="tab-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Kutubxona Boshqaruv Paneli</h1>
+                        <p>Maktab kutubxonasining real vaqtdagi ko‘rsatkichlari</p>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card purple">
+                        <div class="stat-icon"><i class="fa-solid fa-book"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Jami kitoblar fondi</span>
+                            <h2 id="stat-total-books">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-icon"><i class="fa-solid fa-check-circle"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">Kutubxonada mavjud</span>
+                            <h2 id="stat-available-books">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-icon"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label">O‘quvchilarda (Band)</span>
+                            <h2 id="stat-borrowed-books">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-activity-box">
+                    <h3>So‘nggi harakatlar</h3>
+                    <div id="activity-log" class="activity-list"></div>
+                </div>
+            </section>
+
+            <!-- 2. Kitoblar bazasi bo'limi -->
+            <section id="lib-manage" class="tab-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Kitoblar Bazasi</h1>
+                        <p>Barcha kitoblarni ko‘rish, tahrirlash yoki o‘chirish</p>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Kitob nomi</th>
+                                <th>Muallif</th>
+                                <th>Janr</th>
+                                <th>Holati</th>
+                                <th>Amal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-books-table"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 3. Yangi kitob qo'shish bo'limi -->
+            <section id="lib-add" class="tab-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Yangi Kitob Qo‘shish</h1>
+                        <p>Kutubxona elektron bazasiga yangi adabiyot kiritish</p>
+                    </div>
+                </div>
+
+                <form id="add-book-form" class="form-card" onsubmit="handleAddBook(event)">
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label>Kitob nomi *</label>
+                            <input type="text" id="book-title" placeholder="Masalan: O‘tkan kunlar" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Muallif *</label>
+                            <input type="text" id="book-author" placeholder="Masalan: Abdulla Qodiriy" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Kategoriya (Janr) *</label>
+                            <select id="book-category">
+                                <option value="Badiiy">Badiiy adabiyot</option>
+                                <option value="Dasturlash">IT va Dasturlash</option>
+                                <option value="Ilmiy">Ilmiy-ommabop</option>
+                                <option value="Jahon">Jahon adabiyoti</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Muqova rangi (Kreativ dizayn uchun)</label>
+                            <select id="book-color">
+                                <option value="linear-gradient(135deg, #6366f1, #8b5cf6)">Binafsha (Indigo)</option>
+                                <option value="linear-gradient(135deg, #0ea5e9, #2563eb)">Moviy (Ko‘k)</option>
+                                <option value="linear-gradient(135deg, #10b981, #059669)">Zumrad (Yashil)</option>
+                                <option value="linear-gradient(135deg, #f59e0b, #d97706)">Oltin (Sariq)</option>
+                                <option value="linear-gradient(135deg, #ec4899, #db2777)">Pushti (Rose)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>Qisqacha annotatsiya</label>
+                        <textarea id="book-desc" rows="3" placeholder="Kitob haqida qisqacha ma'lumot..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-plus"></i> Bazaga saqlash
+                    </button>
+                </form>
+            </section>
+
+            <!-- 4. Band qilingan kitoblar (So'rovlar) bo'limi -->
+            <section id="lib-requests" class="tab-section">
+                <div class="section-header">
+                    <div>
+                        <h1>Band Qilingan Kitoblar</h1>
+                        <p>O‘quvchilar tomonidan olingan kitoblarni qaytarib olishni tasdiqlash</p>
+                    </div>
+                </div>
+                <div id="borrowed-list-container" class="books-grid"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
